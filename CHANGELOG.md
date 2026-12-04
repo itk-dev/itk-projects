@@ -7,7 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.4.0] - 2026-XX-XX
+## [1.0.0] - 2026-12-04
+
+* Version 1.0.0
+
+## [0.4.0] - 2026-11-18
 
 * [PR-56](https://github.com/itk-dev/itk-projects/pull/56)
   * Allow the feedback widget's origin in the Content-Security-Policy (script and API calls).
@@ -160,7 +164,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * [PR-1](https://github.com/itk-dev/itk-projects/pull/1)
   Initial Symfony 8 rebuild of the project database.
 
-[Unreleased]: https://github.com/itk-dev/itk-projects/compare/0.3.1...HEAD
+[Unreleased]: https://github.com/itk-dev/itk-projects/compare/1.0.0...HEAD
+[1.0.0]: https://github.com/itk-dev/itk-projects/compare/0.4.0...1.0.0
+[0.4.0]: https://github.com/itk-dev/itk-projects/compare/0.3.1...0.4.0
 [0.3.1]: https://github.com/itk-dev/itk-projects/compare/0.3.0...0.3.1
 [0.3.0]: https://github.com/itk-dev/itk-projects/compare/0.2.0...0.3.0
 [0.2.0]: https://github.com/itk-dev/itk-projects/compare/0.1.0...0.2.0
