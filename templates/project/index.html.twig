@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'project.index.title'|trans }} · {{ 'app.name'|trans }}{% endblock %}
+
+{% block body %}
+    <div class="page" data-controller="live-search dialog" data-live-search-export-url-value="{{ path('app_project_export') }}">
+        <twig:Page:Header :title="'project.index.title'|trans">
+            <twig:block name="subtitle">
+                {{ 'project.index.subtitle'|trans }}
+                <button type="button" class="link-button" data-action="dialog#open">{{ 'project.definition.link'|trans }}</button>
+            </twig:block>
+            <button type="button" class="btn btn--ghost" data-action="live-search#exportCsv">{{ 'action.export'|trans }}</button>
+            <a href="{{ path('app_project_new') }}" class="btn btn--primary">{{ 'action.new'|trans }}</a>
+        </twig:Page:Header>
+
+        <dialog class="dialog" aria-labelledby="project-definition-title" data-dialog-target="dialog" data-action="click->dialog#backdrop">
+            <div class="dialog__body">
+                <h2 class="dialog__title" id="project-definition-title">{{ 'project.definition.title'|trans }}</h2>
+                <twig:ProjectDefinition />
+            </div>
+            <div class="dialog__actions">
+                <button type="button" class="btn btn--ghost" data-action="dialog#close">{{ 'action.close'|trans }}</button>
+            </div>
+        </dialog>
+
+        {{ form_start(form, {attr: {
+            class: 'filters',
+            id: 'project-filters',
+            'data-live-search-target': 'form',
+            'data-action': 'input->live-search#submit change->live-search#submit turbo:before-fetch-request->live-search#trimQuery',
+            'data-turbo-frame': 'project-results',
+        }}) }}
+            <div class="filters__search">
+                {% set search_attr = form.q.vars.attr|merge({'data-action': 'keydown.enter->live-search#ignoreEnter'}) %}
+                {{ form_row(form.q, {attr: search_attr}) }}
+                <button type="button" class="btn btn--ghost" data-action="live-search#clear">{{ 'action.reset'|trans }}</button>
+            </div>
+            <div class="filters__grid">
+                {{ form_row(form.status) }}
+                {{ form_row(form.area) }}
+                {{ form_row(form.type) }}
+                {{ form_row(form.organizationalAnchoring) }}
+            </div>
+        {{ form_end(form) }}
+
+        <div class="card">
+            {# advance puts the frame's query in the address bar, so filtering,
+               sorting and paging all produce a shareable URL. #}
+            <turbo-frame id="project-results" data-turbo-action="advance">
+                {{ include('project/_results.html.twig') }}
+            </turbo-frame>
+        </div>
+    </div>
+{% endblock %}

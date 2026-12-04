@@ -7,13 +7,14 @@ namespace App\DataFixtures;
 use App\Entity\Area;
 use App\Entity\Contact;
 use App\Entity\Department;
-use App\Entity\Initiative;
 use App\Entity\Partner;
+use App\Entity\Project;
+use App\Entity\ProjectType;
 use App\Entity\Term;
 use App\Entity\User;
 use App\Enum\EndorsementAuthor;
 use App\Enum\Funding;
-use App\Enum\InitiativeType;
+use App\Enum\FundingRate;
 use App\Enum\Status;
 use App\Enum\Vocabulary;
 use Doctrine\Bundle\FixturesBundle\Fixture;
@@ -23,11 +24,10 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 class AppFixtures extends Fixture
 {
     private const array TAGS = ['Bæredygtighed', 'Borgerinddragelse', 'Innovation', 'Sundhed', 'Klima', 'Mobilitet', 'Data', 'Tryghed', 'Læring', 'Fællesskab'];
-    private const array STAKEHOLDERS = ['Aarhus Kommune', 'Region Midtjylland', 'Aarhus Universitet', 'Erhverv Aarhus', 'Lokale foreninger', 'Boligforeninger', 'VIA University College', 'Business Region Aarhus'];
-    private const array STRATEGIES = ['Klimaplan 2030', 'Erhvervsplan', 'Børn- og ungepolitik', 'Mobilitetsplan', 'Digitaliseringsstrategi', 'Sundhedspolitik'];
     private const array DEPARTMENTS = ['ITK Development', 'CFIA', 'Aarhus CityLab', 'Stab', 'OS2', 'AI Lab', 'IOT Lab', 'GTM', 'Fut Lab'];
     private const array PARTNERS = ['Aarhus Universitet', 'VIA University College', 'Alexandra Instituttet', 'Teknologisk Institut', 'Region Midtjylland', 'Erhverv Aarhus', 'Danmarks Tekniske Universitet', 'Aarhus Vand', 'AffaldVarme Aarhus', 'Dansk Industri'];
     private const array AREAS = ['Klima og miljø', 'Mobilitet', 'Velfærd', 'Kultur og fritid', 'Uddannelse', 'Erhverv', 'Digitalisering', 'Byudvikling'];
+    private const array TYPES = ['Projekt', 'Program', 'Politik', 'Pilot', 'Drift'];
     private const array TOPICS = [
         'Digital Europe Blueprint for Data Space for smart and sustainable cities and communities.',
         'Horizon Europe — Climate-neutral and smart cities mission.',
@@ -60,8 +60,6 @@ class AppFixtures extends Fixture
         $users = [$admin, $editor];
 
         $tags = $this->makeTerms($manager, self::TAGS, Vocabulary::Tag);
-        $stakeholders = $this->makeTerms($manager, self::STAKEHOLDERS, Vocabulary::Stakeholder);
-        $strategies = $this->makeTerms($manager, self::STRATEGIES, Vocabulary::Strategy);
 
         $departments = [];
         foreach (self::DEPARTMENTS as $name) {
@@ -77,11 +75,18 @@ class AppFixtures extends Fixture
             $areas[] = $area;
         }
 
+        $types = [];
+        foreach (self::TYPES as $name) {
+            $type = (new ProjectType())->setName($name);
+            $manager->persist($type);
+            $types[] = $type;
+        }
+
         $partners = [];
         foreach (self::PARTNERS as $name) {
             $partner = (new Partner())
                 ->setName($name)
-                ->setDescription($name.' samarbejder med kommunen om udvikling, viden og afprøvning i konkrete initiativer.')
+                ->setDescription($name.' samarbejder med kommunen om udvikling, viden og afprøvning i konkrete projekter.')
                 // ascii() turns spaces into dots (it also builds e-mail addresses), which
                 // a domain does not want, so drop them again.
                 ->setWebsite('https://www.'.strtolower(str_replace('.', '', $this->ascii($name))).'.dk');
@@ -98,7 +103,7 @@ class AppFixtures extends Fixture
                 ->setName($name)
                 ->setEmail(strtolower(str_replace(' ', '.', $this->ascii($name))).'@aarhus.dk')
                 ->setPhone('+45 '.mt_rand(20, 99).' '.mt_rand(10, 99).' '.mt_rand(10, 99).' '.mt_rand(10, 99))
-                ->setDepartment(self::DEPARTMENTS[array_rand(self::DEPARTMENTS)]);
+                ->setDepartment($departments[array_rand($departments)]);
             $manager->persist($contact);
             $contacts[] = $contact;
         }
@@ -131,56 +136,79 @@ class AppFixtures extends Fixture
         ];
 
         $statuses = Status::cases();
-        $types = InitiativeType::cases();
         $endorsers = EndorsementAuthor::cases();
         $fundings = Funding::cases();
+        $rates = FundingRate::cases();
 
         foreach ($titles as $index => $title) {
-            $initiative = (new Initiative())
+            $budget = mt_rand(1, 40) * 50000;
+            $project = (new Project())
                 ->setTitle($title)
-                ->setArea($areas[array_rand($areas)])
-                ->setInitiativeType($types[array_rand($types)])
                 ->setStatus($statuses[array_rand($statuses)])
-                ->setOrganizationalAnchoring($departments[array_rand($departments)])
-                ->setDescription('Initiativet arbejder med '.mb_strtolower($title).' gennem en tværgående indsats med fokus på borgernes hverdag og kommunens strategiske mål.')
+                ->setDescription('Projektet er sat i gang, fordi kommunen har brug for at styrke indsatsen omkring '.mb_strtolower($title).".\n\nDet har ophæng i byrådets vedtagne strategier og i afdelingens handleplaner og gennemføres i samarbejde med relevante fagområder og eksterne partnere.")
                 ->setEndorsement(0 === $index % 3 ? false : true)
-                ->setBudget(mt_rand(1, 40) * 50000);
-            $initiative->setCreatedBy($users[array_rand($users)]);
+                ->setAmountApplied((int) round($budget * 0.8))
+                ->setBudget($budget)
+                ->setBudgetItk((int) ($budget / 4))
+                ->setFundingRate($rates[array_rand($rates)])
+                ->setCoFinancing(0 === $index % 2);
+            $project->setCreatedBy($users[array_rand($users)]);
 
-            // Not every initiative belongs to a wider programme.
+            // Not every project belongs to a wider programme.
             if (0 !== $index % 3) {
-                $initiative->setTopic(self::TOPICS[$index % \count(self::TOPICS)]);
+                $project->setTopic(self::TOPICS[$index % \count(self::TOPICS)]);
             }
 
             if (0 !== $index % 4) {
-                $initiative->setEndorsementAuthor($endorsers[array_rand($endorsers)]);
+                $project->setEndorsementAuthor($endorsers[array_rand($endorsers)]);
             }
 
-            $initiative->setFunding(\array_slice($this->shuffleCopy($fundings), 0, mt_rand(1, 3)));
+            $project->setFunding(\array_slice($this->shuffleCopy($fundings), 0, mt_rand(1, 3)));
+            if (0 === $index % 2) {
+                $project->setRemainingFunding('Egenfinansiering fra afdelingens driftsbudget og medfinansiering fra samarbejdspartnerne.');
+            }
+
+            // Most projects are one thing; every fourth is two, e.g. a pilot that is
+            // also operations, so the multiselect has something to show.
+            foreach (\array_slice($this->shuffleCopy($types), 0, 0 === $index % 4 ? 2 : 1) as $type) {
+                $project->addType($type);
+            }
+
+            // Roughly a third of the projects span two departments so the dashboard's
+            // cross-department views have something to show; likewise every fourth
+            // project sits in two areas.
+            foreach (\array_slice($this->shuffleCopy($departments), 0, 0 === $index % 3 ? 2 : 1) as $department) {
+                $project->addOrganizationalAnchoring($department);
+            }
+            foreach (\array_slice($this->shuffleCopy($areas), 0, 0 === $index % 4 ? 2 : 1) as $area) {
+                $project->addArea($area);
+            }
 
             $start = new \DateTimeImmutable(sprintf('2025-%02d-01', mt_rand(1, 12)));
-            $initiative->setTimePeriodStart($start);
-            $initiative->setTimePeriodEnd($start->modify('+'.mt_rand(6, 36).' months'));
+            $project->setTimePeriodStart($start);
+            $project->setTimePeriodEnd($start->modify('+'.mt_rand(6, 36).' months'));
+            // Every other project is an application with a deadline before it starts.
+            if (0 === $index % 2) {
+                $project->setApplicationDeadline($start->modify('-'.mt_rand(1, 6).' months'));
+            }
+            // Every other project is an application with a deadline before it starts.
+            if (0 === $index % 2) {
+                $project->setApplicationDeadline($start->modify('-'.mt_rand(1, 6).' months'));
+            }
 
             foreach (\array_slice($this->shuffleCopy($tags), 0, mt_rand(1, 4)) as $term) {
-                $initiative->addTag($term);
-            }
-            foreach (\array_slice($this->shuffleCopy($stakeholders), 0, mt_rand(1, 3)) as $term) {
-                $initiative->addStakeholder($term);
-            }
-            foreach (\array_slice($this->shuffleCopy($strategies), 0, mt_rand(0, 2)) as $term) {
-                $initiative->addStrategy($term);
+                $project->addTag($term);
             }
             foreach (\array_slice($this->shuffleCopy($contacts), 0, mt_rand(1, 3)) as $contact) {
-                $initiative->addContact($contact);
+                $project->addContact($contact);
             }
             foreach (\array_slice($this->shuffleCopy($partners), 0, mt_rand(1, 3)) as $partner) {
-                $initiative->addPartner($partner);
+                $project->addPartner($partner);
             }
 
-            $initiative->setLinks(['https://www.aarhus.dk']);
+            $project->setLinks([['url' => 'https://www.aarhus.dk', 'note' => 'Aarhus Kommune']]);
 
-            $manager->persist($initiative);
+            $manager->persist($project);
         }
 
         $manager->flush();

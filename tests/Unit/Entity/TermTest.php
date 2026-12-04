@@ -24,13 +24,13 @@ final class TermTest extends TestCase
 
     public function testAccessors(): void
     {
-        $term = (new Term(Vocabulary::Stakeholder))->setName('Aarhus Kommune');
+        $term = (new Term(Vocabulary::Tag))->setName('Klima');
 
-        self::assertSame('Aarhus Kommune', $term->getName());
-        self::assertSame(Vocabulary::Stakeholder, $term->getVocabulary());
-        self::assertSame('Aarhus Kommune', (string) $term);
+        self::assertSame('Klima', $term->getName());
+        self::assertSame(Vocabulary::Tag, $term->getVocabulary());
+        self::assertSame('Klima', (string) $term);
 
-        $term->setVocabulary(Vocabulary::Strategy);
-        self::assertSame(Vocabulary::Strategy, $term->getVocabulary());
+        $term->setVocabulary(Vocabulary::Tag);
+        self::assertSame(Vocabulary::Tag, $term->getVocabulary());
     }
 }

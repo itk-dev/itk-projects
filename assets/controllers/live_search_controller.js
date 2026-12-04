@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus";
 
 /*
- * Live filtering for the initiative list. The form targets a Turbo Frame
+ * Live filtering for the project list. The form targets a Turbo Frame
  * (data-turbo-frame), so submitting it swaps only the results — no full page
  * load. Typing is debounced; selects submit on change. The submit button is
  * gone: this controller drives the submit, and clear() resets the fields.
@@ -46,7 +46,18 @@ export default class extends Controller {
             }
         }
         for (const select of this.formTarget.querySelectorAll("select")) {
-            select.selectedIndex = 0;
+            // A Tom Select multiselect owns its chips: clear it silently so the
+            // single requestSubmit() below is the only request. selectedIndex = 0
+            // would pick the first option of a plain <select multiple>.
+            if (select.tomselect) {
+                select.tomselect.clear(true);
+            } else if (select.multiple) {
+                for (const option of select.options) {
+                    option.selected = false;
+                }
+            } else {
+                select.selectedIndex = 0;
+            }
         }
         window.clearTimeout(this.timer);
         this.formTarget.requestSubmit();

@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Controller;
 
-use App\Entity\InitiativeImage;
-use App\Repository\InitiativeRepository;
+use App\Repository\ProjectRepository;
 use App\Repository\UserRepository;
-use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 final class SmokeTest extends WebTestCase
 {
@@ -34,7 +31,7 @@ final class SmokeTest extends WebTestCase
         $this->assertResponseIsSuccessful(sprintf('GET %s should succeed', $url));
     }
 
-    public function testInitiativeShowAndEditRender(): void
+    public function testProjectShowAndEditRender(): void
     {
         $client = static::createClient();
         $container = static::getContainer();
@@ -43,42 +40,14 @@ final class SmokeTest extends WebTestCase
         self::assertNotNull($admin);
         $client->loginUser($admin);
 
-        $initiative = $container->get(InitiativeRepository::class)->findOneBy([]);
-        self::assertNotNull($initiative, 'Fixtures should create at least one initiative.');
+        $project = $container->get(ProjectRepository::class)->findOneBy([]);
+        self::assertNotNull($project, 'Fixtures should create at least one project.');
 
-        $client->request('GET', sprintf('/initiatives/%s', $initiative->getId()));
+        $client->request('GET', sprintf('/projects/%s', $project->getId()));
         $this->assertResponseIsSuccessful();
 
-        $client->request('GET', sprintf('/initiatives/%s/edit', $initiative->getId()));
+        $client->request('GET', sprintf('/projects/%s/edit', $project->getId()));
         $this->assertResponseIsSuccessful();
-    }
-
-    public function testImageUploadIsStored(): void
-    {
-        static::createClient();
-        $container = static::getContainer();
-        $entityManager = $container->get(EntityManagerInterface::class);
-
-        $initiative = $container->get(InitiativeRepository::class)->findOneBy([]);
-        self::assertNotNull($initiative);
-
-        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', true);
-        self::assertIsString($png);
-        $path = tempnam(sys_get_temp_dir(), 'itk').'.png';
-        file_put_contents($path, $png);
-        $upload = new UploadedFile($path, 'sample.png', 'image/png', null, true);
-
-        $image = (new InitiativeImage())->setAlt('Sample');
-        $image->setImageFile($upload);
-        $initiative->addImage($image);
-        $entityManager->flush();
-
-        self::assertNotNull($image->getImageName(), 'Vich should persist the stored file name.');
-        self::assertSame('sample.png', $image->getOriginalName());
-
-        // Keep the suite idempotent (and let Vich delete the stored file).
-        $entityManager->remove($image);
-        $entityManager->flush();
     }
 
     /**
@@ -87,18 +56,23 @@ final class SmokeTest extends WebTestCase
     public static function authenticatedPages(): iterable
     {
         yield 'dashboard' => ['/'];
-        yield 'initiatives' => ['/initiatives'];
-        yield 'initiatives filtered' => ['/initiatives?status=active&endorsement=1&sort=title&direction=ASC'];
-        yield 'initiatives freetext search' => ['/initiatives?q=teknik'];
-        yield 'initiative new' => ['/initiatives/new'];
-        yield 'csv export' => ['/initiatives/export'];
+        yield 'projects' => ['/projects'];
+        yield 'projects filtered' => ['/projects?status=granted&sort=title&direction=ASC'];
+        yield 'projects freetext search' => ['/projects?q=teknik'];
+        yield 'project new' => ['/projects/new'];
+        yield 'csv export' => ['/projects/export'];
         yield 'admin users' => ['/admin/users'];
         yield 'admin user new' => ['/admin/users/new'];
         yield 'admin contacts' => ['/admin/contacts'];
         yield 'admin contact new' => ['/admin/contacts/new'];
         yield 'admin partners' => ['/admin/partners'];
         yield 'admin partner new' => ['/admin/partners/new'];
+        yield 'admin administrators' => ['/admin/administrators'];
         yield 'admin departments' => ['/admin/departments'];
         yield 'admin department new' => ['/admin/departments/new'];
+        yield 'admin areas' => ['/admin/areas'];
+        yield 'admin area new' => ['/admin/areas/new'];
+        yield 'admin project types' => ['/admin/project-types'];
+        yield 'admin project type new' => ['/admin/project-types/new'];
     }
 }

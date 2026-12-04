@@ -7,6 +7,91 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-04
+
+* Version 1.0.0
+
+## [0.4.0] - 2026-11-18
+
+* [PR-56](https://github.com/itk-dev/itk-projects/pull/56)
+  * Allow the feedback widget's origin in the Content-Security-Policy (script and API calls).
+  * Keep the feedback widget across Turbo Drive visits.
+* [PR-55](https://github.com/itk-dev/itk-projects/pull/55)
+  Switch to the modern method for using the feedback widget (tidy-feedback).
+* [PR-54](https://github.com/itk-dev/itk-projects/pull/54)
+  Add "Bevillingsgiver" as a choice under "Hvor er det vedtaget".
+* [PR-53](https://github.com/itk-dev/itk-projects/pull/53)
+  Remove the "Er projektet godkendt" filter from the project list.
+* [PR-52](https://github.com/itk-dev/itk-projects/pull/52)
+  Align help texts with their field label
+* [PR-51](https://github.com/itk-dev/itk-projects/pull/51)
+  * Add an optional application deadline to projects.
+  * Reword the description help text, and rename "EU topic" to "Programindkaldelse".
+  * Restrict departments, areas and project types to administrators.
+  * Add an administrators page in the admin panel: the project form points to it when a curated choice is missing.
+  * List departments, areas and project types alphabetically in the project form and the list filter.
+  * Rename the funding source "Fond" to "Privat fond".
+  * Label a project's contacts "ITK-kontaktpersoner".
+* [PR-50](https://github.com/itk-dev/itk-projects/pull/50)
+  Dashboard: KPI boxes and chart statuses link to the filtered project list. Budget is charted by status.
+* [PR-48](https://github.com/itk-dev/itk-projects/pull/48)
+  Remove feedback from login page.
+* [PR-47](https://github.com/itk-dev/itk-projects/pull/47)
+  Keep the feedback widget working on pages reached through Turbo Drive
+  visits, not only on full page loads.
+* [PR-46](https://github.com/itk-dev/itk-projects/pull/46)
+  * Remove the "Summary" field.
+  * Ask "Er projektet godkendt" instead of "Er projektet vedtaget".
+  * Label the committee endorsement choice "Udvalg/Styregruppe".
+  * Rename "Emne" to "EU topic" and make it a single-line field.
+  * Show and accept thousands separators ("1.250.000") in the money fields,
+    added as you type.
+  * Mark the invalid fields and show their messages when a save fails, for
+    example a negative amount.
+  * Add [tidy-feedback](https://github.com/itk-dev/tidy-feedback) to the mix.
+* [PR-40](https://github.com/itk-dev/itk-projects/pull/40)
+  Let a project belong to several areas, picked with a searchable multiselect.
+* [PR-43](https://github.com/itk-dev/itk-projects/pull/43)
+  Overhaul "Økonomi og tid": add amount applied for, ITK budget, co-financing,
+  funding rate and what the rest consists of, and let each relevant link carry a note.
+* [PR-44](https://github.com/itk-dev/itk-projects/pull/44)
+  Let the project list be filtered by several departments at once, picked with
+  the same searchable multiselect as the project form.
+* [PR-45](https://github.com/itk-dev/itk-projects/pull/45)
+  Remove the "Strategies and plans" field. Update Summary help text to now ask
+  for strategy and plans.
+* [PR-42](https://github.com/itk-dev/itk-projects/pull/42)
+  Describe what ITK counts as a project: a callout on the create page, a
+  "What counts as a project?" dialog on the project list, and a tour step.
+* [PR-41](https://github.com/itk-dev/itk-projects/pull/41)
+  Let a project have several types, picked from an admin-managed pool
+  instead of a fixed list.
+* [PR-33](https://github.com/itk-dev/itk-projects/pull/33)
+  Let a project be anchored in several departments, picked with a searchable
+  multiselect.
+* [PR-36](https://github.com/itk-dev/itk-projects/pull/36)
+  Remove the "Stakeholders and partners" field, which duplicated Partners.
+  Removed the stakeholder terms.
+* [PR-34](https://github.com/itk-dev/itk-projects/pull/34)
+  Trim the dashboard to the stats row, "Your work", the activity feed and the
+  status and budget-by-department charts.
+* [PR-38](https://github.com/itk-dev/itk-projects/pull/38)
+  Let two contacts share a name: the contact picker keys on id and shows the
+  email to tell namesakes apart.
+* [PR-37](https://github.com/itk-dev/itk-projects/pull/37)
+  Rename "Short description" to "Summary" and add a separate, longer
+  "Description" field.
+* [PR-35](https://github.com/itk-dev/itk-projects/pull/35)
+  Remove file upload (project images and attachments).
+* [PR-32](https://github.com/itk-dev/itk-projects/pull/32)
+  Replace the project statuses with a set that follows a funding application,
+  from Idé to Afsluttet.
+* [PR-30](https://github.com/itk-dev/itk-projects/pull/30)
+  Rename "initiative" to "project" throughout.
+* [PR-29](https://github.com/itk-dev/itk-projects/pull/29)
+  Made the department field on the contact entity relate to the department
+  entity.
+
 ## [0.3.1] - 2026-10-27
 
 * [PR-49](https://github.com/itk-dev/itk-projects/pull/49)
@@ -79,8 +164,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * [PR-1](https://github.com/itk-dev/itk-projects/pull/1)
   Initial Symfony 8 rebuild of the project database.
 
-[Unreleased]: https://github.com/itk-dev/itk-projects/compare/0.3.1...HEAD
+[Unreleased]: https://github.com/itk-dev/itk-projects/compare/1.0.0...HEAD
+[1.0.0]: https://github.com/itk-dev/itk-projects/compare/0.4.0...1.0.0
+[0.4.0]: https://github.com/itk-dev/itk-projects/compare/0.3.1...0.4.0
 [0.3.1]: https://github.com/itk-dev/itk-projects/compare/0.3.0...0.3.1
 [0.3.0]: https://github.com/itk-dev/itk-projects/compare/0.2.0...0.3.0
-[0.2.0]: https://github.com/itk-dev/itk-projects/compare/0.1.09i876rbhn%3E%20gvfcdevgbhjgnybtfr%20v8decsxz...0.2.0
-[0.1.0]: <https://github.com/itk-dev/itk-projects/releases/tag/0.1.09i876rbhn> gvfcdevgbhjgnybtfr v8decsxz
+[0.2.0]: https://github.com/itk-dev/itk-projects/compare/0.1.0...0.2.0
+[0.1.0]: https://github.com/itk-dev/itk-projects/releases/tag/0.1.0

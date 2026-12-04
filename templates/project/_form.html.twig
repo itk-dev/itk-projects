@@ -1,0 +1,131 @@
+{% set form_attr = {
+    class: 'form',
+    'data-controller': 'form-progress',
+    'data-action': 'input->form-progress#recompute change->form-progress#recompute',
+    'data-form-progress-fields-value': constant('App\\Entity\\Project::COMPLETION_FIELDS')|json_encode,
+    'data-form-progress-stars-value': (app.user.starsEnabled ?? true) ? 'true' : 'false',
+} %}
+{% if autosave|default(false) %}
+    {% set form_attr = form_attr|merge({
+        'data-controller': 'form-progress autosave',
+        'data-action': 'input->form-progress#recompute change->form-progress#recompute input->autosave#schedule change->autosave#schedule',
+        'data-autosave-debounce-value': 800,
+        'data-autosave-saving-text-value': 'autosave.saving'|trans,
+        'data-autosave-saved-text-value': 'autosave.saved'|trans,
+        'data-autosave-unsaved-text-value': 'autosave.unsaved'|trans,
+        'data-autosave-error-text-value': 'autosave.error'|trans,
+        'data-autosave-offline-text-value': 'autosave.offline'|trans,
+        'data-autosave-required-text-value': 'autosave.required'|trans,
+        'data-autosave-is-new-value': project.id ? 'false' : 'true',
+    }) %}
+{% endif %}
+{{ form_start(form, {attr: form_attr}) }}
+    <div class="form-statusbar">
+        <div class="form-statusbar__head">
+            <span class="form-progress__title">{{ 'autosave.completion'|trans }}</span>
+            {% if autosave|default(false) %}
+                <span class="autosave-status" data-autosave-target="status" role="status" aria-live="polite">
+                    <span class="autosave-status__icon" aria-hidden="true"></span>
+                    <span class="autosave-status__text" data-autosave-target="statusText"></span>
+                </span>
+            {% endif %}
+        </div>
+        <div class="form-progress">
+            <div class="form-progress__track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="{{ 'autosave.completion'|trans }}">
+                <div class="form-progress__fill" data-form-progress-target="fill"></div>
+            </div>
+            <span class="form-progress__star" data-form-progress-target="star" aria-hidden="true">★</span>
+            <span class="form-progress__label" data-form-progress-target="label">0%</span>
+        </div>
+    </div>
+
+    {{ form_errors(form) }}
+
+    <div class="form-section">
+        <div class="form-section__title">{{ 'project.section.basics'|trans }}</div>
+        {% set title_attr = {'data-action': 'input->title-mirror#update', 'data-autosave-required': true} %}
+        {% if not project.id %}{% set title_attr = title_attr|merge({autofocus: true}) %}{% endif %}
+        {{ form_row(form.title, {attr: title_attr}) }}
+        {{ form_row(form.topic) }}
+        {# Areas, types and departments are curated by administrators; a search
+           that matches nothing names whom to ask (see the Tom Select setup in app.js). #}
+        {% set curated_url = path('admin_administrators') %}
+        {% set curated_attr = {
+            'data-curated-url': curated_url,
+            'data-curated-text': 'form.curated_no_results'|trans,
+            'data-curated-link': 'form.curated_no_results_link'|trans,
+        } %}
+        <div class="form-grid">
+            {{ form_row(form.areas, {attr: form.areas.vars.attr|merge(curated_attr), curated_url: curated_url}) }}
+            {{ form_row(form.types, {attr: form.types.vars.attr|merge(curated_attr), curated_url: curated_url}) }}
+        </div>
+        {{ form_row(form.description) }}
+    </div>
+
+    <div class="form-section">
+        <div class="form-section__title">{{ 'project.section.classification'|trans }}</div>
+        <div class="form-grid">
+            {{ form_row(form.status) }}
+            {{ form_row(form.organizationalAnchoring, {attr: form.organizationalAnchoring.vars.attr|merge(curated_attr), curated_url: curated_url}) }}
+        </div>
+        {{ form_row(form.statusAdditional) }}
+        {{ form_row(form.tags) }}
+    </div>
+
+    <div class="form-section">
+        <div class="form-section__title">{{ 'project.section.endorsement'|trans }}</div>
+        {{ form_row(form.endorsement) }}
+        {{ form_row(form.endorsementAuthor) }}
+    </div>
+
+    <div class="form-section">
+        <div class="form-section__title">{{ 'project.section.economy'|trans }}</div>
+        <div class="form-grid">
+            {{ form_row(form.amountApplied) }}
+            {{ form_row(form.budget) }}
+            {{ form_row(form.budgetItk) }}
+        </div>
+        {{ form_row(form.funding) }}
+        {{ form_row(form.fundingRate) }}
+        {{ form_row(form.coFinancing) }}
+        {{ form_row(form.remainingFunding) }}
+        <div class="form-grid">
+            {{ form_row(form.timePeriodStart) }}
+            {{ form_row(form.timePeriodEnd) }}
+            {{ form_row(form.applicationDeadline) }}
+        </div>
+
+        <div class="form-row">
+            <label>{{ 'project.links'|trans }}</label>
+            <div class="collection" data-collection data-remove-label="{{ 'action.remove'|trans }}"
+                 data-prototype="{{ form_widget(form.links.vars.prototype)|e('html_attr') }}">
+                <div class="collection" data-collection-list>
+                    {% for link in form.links %}
+                        <div class="collection__item" data-collection-item>
+                            {{ form_widget(link) }}
+                        </div>
+                    {% endfor %}
+                </div>
+                <button type="button" class="btn-add" data-collection-add>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                    {{ 'action.add_link'|trans }}
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-section">
+        <div class="form-section__title">{{ 'project.section.relations'|trans }}</div>
+        {{ form_row(form.partners) }}
+
+        {{ form_row(form.contacts) }}
+    </div>
+
+    {% if not (autosave|default(false)) %}
+        <div class="form-actions">
+            <button type="submit" class="btn btn--primary">{{ button_label|default('action.save')|trans }}</button>
+            <a href="{{ project.id ? path('app_project_show', {id: project.id}) : path('app_project_index') }}" class="btn btn--ghost">{{ 'action.cancel'|trans }}</a>
+        </div>
+    {% endif %}
+    {% do form.links.setRendered() %}
+{{ form_end(form) }}

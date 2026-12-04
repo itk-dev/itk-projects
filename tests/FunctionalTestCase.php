@@ -8,8 +8,9 @@ use App\Entity\User;
 use App\Repository\AreaRepository;
 use App\Repository\ContactRepository;
 use App\Repository\DepartmentRepository;
-use App\Repository\InitiativeRepository;
 use App\Repository\PartnerRepository;
+use App\Repository\ProjectRepository;
+use App\Repository\ProjectTypeRepository;
 use App\Repository\TermRepository;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -47,10 +48,10 @@ abstract class FunctionalTestCase extends WebTestCase
         return $repository;
     }
 
-    protected function initiatives(): InitiativeRepository
+    protected function projects(): ProjectRepository
     {
-        $repository = static::getContainer()->get(InitiativeRepository::class);
-        \assert($repository instanceof InitiativeRepository);
+        $repository = static::getContainer()->get(ProjectRepository::class);
+        \assert($repository instanceof ProjectRepository);
 
         return $repository;
     }
@@ -83,6 +84,14 @@ abstract class FunctionalTestCase extends WebTestCase
     {
         $repository = static::getContainer()->get(AreaRepository::class);
         \assert($repository instanceof AreaRepository);
+
+        return $repository;
+    }
+
+    protected function projectTypes(): ProjectTypeRepository
+    {
+        $repository = static::getContainer()->get(ProjectTypeRepository::class);
+        \assert($repository instanceof ProjectTypeRepository);
 
         return $repository;
     }

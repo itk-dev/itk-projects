@@ -6,7 +6,7 @@ namespace App\Enum;
 
 /**
  * New cases' backing values must stay within the column length mapped on
- * {@see \App\Entity\Initiative}, or they will be truncated when persisted.
+ * {@see \App\Entity\Project}, or they will be truncated when persisted.
  */
 enum EndorsementAuthor: string implements TranslatableEnum
 {
@@ -14,6 +14,7 @@ enum EndorsementAuthor: string implements TranslatableEnum
     case Magistrate = 'magistrate';
     case Committee = 'committee';
     case Department = 'department';
+    case GrantProvider = 'grant_provider';
 
     public function labelKey(): string
     {

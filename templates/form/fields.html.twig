@@ -2,9 +2,16 @@
 
 {% block form_label_content %}
     {%- if completion_field|default(false) -%}
-        <span class="completion-star" aria-hidden="true" title="{{ 'initiative.completion_field_hint'|trans }}">★</span>
+        <span class="completion-star" aria-hidden="true" title="{{ 'project.completion_field_hint'|trans }}">★</span>
     {%- endif -%}
     {{- parent() -}}
+    {#- A curated pool (areas, types, departments) is marked with a lock that
+        links to the administrators who maintain it. -#}
+    {%- if curated_url|default(false) -%}
+        <a class="curated-mark" href="{{ curated_url }}" title="{{ 'form.curated_hint'|trans }}" aria-label="{{ 'form.curated_hint'|trans }}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        </a>
+    {%- endif -%}
 {% endblock %}
 
 {% block form_row %}
@@ -16,7 +23,9 @@
                 <div class="form-help">{{ help|trans(help_translation_parameters, translation_domain) }}</div>
             {%- endif -%}
         </div>
-        {{ form_widget(form) }}
+        {#- aria-invalid lets the stylesheet outline the field, and is what the
+            autosave controller sets when it marks a field from a 422 response. -#}
+        {{ form_widget(form, errors|length > 0 ? {attr: attr|merge({'aria-invalid': 'true'})} : {}) }}
         {{ form_errors(form) }}
     </div>
 {% endblock %}
@@ -45,6 +54,17 @@
     </div>
 {% endblock %}
 
+{# One relevant-link row: url and note side by side, with no per-row labels.
+   Rendering it here keeps the collection's prototype and its saved rows identical. #}
+{% block project_link_widget %}
+    <div class="link-fields">
+        {{ form_widget(form.url) }}
+        {{ form_widget(form.note) }}
+    </div>
+    {{ form_errors(form.url) }}
+    {{ form_errors(form.note) }}
+{% endblock %}
+
 {% block form_errors %}
     {%- if errors|length > 0 -%}
         <ul class="form-errors">
@@ -53,21 +73,4 @@
             {%- endfor -%}
         </ul>
     {%- endif -%}
-{% endblock %}
-
-{% block file_widget %}
-    <div class="upload-field" data-controller="file-field" data-action="change->file-field#picked">
-        <label class="upload-field__drop" data-file-field-target="drop">
-            <svg class="upload-field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 16V4m0 0L7 9m5-5l5 5"/>
-                <path d="M5 20h14"/>
-            </svg>
-            <span class="upload-field__cta">{{ 'media.choose'|trans }}</span>
-            <span class="upload-field__filename" data-file-field-target="filename"></span>
-            {{- block('form_widget_simple') -}}
-        </label>
-        <div class="upload-field__progress" data-file-field-target="progress" hidden>
-            <div class="upload-field__bar" data-file-field-target="bar"></div>
-        </div>
-    </div>
 {% endblock %}
