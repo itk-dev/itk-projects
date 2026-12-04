@@ -7,8 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.4.0] - XXXX-XX-XX
+## [1.0.0] - 2026-12-04
 
+* Version 1.0.0
+
+## [0.4.0] - 2026-11-18
+
+* [PR-56](https://github.com/itk-dev/itk-projects/pull/56)
+  * Allow the feedback widget's origin in the Content-Security-Policy (script and API calls).
+  * Keep the feedback widget across Turbo Drive visits.
+* [PR-55](https://github.com/itk-dev/itk-projects/pull/55)
+  Switch to the modern method for using the feedback widget (tidy-feedback).
+* [PR-54](https://github.com/itk-dev/itk-projects/pull/54)
+  Add "Bevillingsgiver" as a choice under "Hvor er det vedtaget".
+* [PR-53](https://github.com/itk-dev/itk-projects/pull/53)
+  Remove the "Er projektet godkendt" filter from the project list.
+* [PR-52](https://github.com/itk-dev/itk-projects/pull/52)
+  Align help texts with their field label
+* [PR-51](https://github.com/itk-dev/itk-projects/pull/51)
+  * Add an optional application deadline to projects.
+  * Reword the description help text, and rename "EU topic" to "Programindkaldelse".
+  * Restrict departments, areas and project types to administrators.
+  * Add an administrators page in the admin panel: the project form points to it when a curated choice is missing.
+  * List departments, areas and project types alphabetically in the project form and the list filter.
+  * Rename the funding source "Fond" to "Privat fond".
+  * Label a project's contacts "ITK-kontaktpersoner".
+* [PR-50](https://github.com/itk-dev/itk-projects/pull/50)
+  Dashboard: KPI boxes and chart statuses link to the filtered project list. Budget is charted by status.
 * [PR-48](https://github.com/itk-dev/itk-projects/pull/48)
   Remove feedback from login page.
 * [PR-47](https://github.com/itk-dev/itk-projects/pull/47)
@@ -139,7 +164,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * [PR-1](https://github.com/itk-dev/itk-projects/pull/1)
   Initial Symfony 8 rebuild of the project database.
 
-[Unreleased]: https://github.com/itk-dev/itk-projects/compare/0.3.1...HEAD
+[Unreleased]: https://github.com/itk-dev/itk-projects/compare/1.0.0...HEAD
+[1.0.0]: https://github.com/itk-dev/itk-projects/compare/0.4.0...1.0.0
+[0.4.0]: https://github.com/itk-dev/itk-projects/compare/0.3.1...0.4.0
 [0.3.1]: https://github.com/itk-dev/itk-projects/compare/0.3.0...0.3.1
 [0.3.0]: https://github.com/itk-dev/itk-projects/compare/0.2.0...0.3.0
 [0.2.0]: https://github.com/itk-dev/itk-projects/compare/0.1.0...0.2.0

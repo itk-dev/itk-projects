@@ -197,6 +197,21 @@ function initPoolSelect() {
             }
             select.dataset.bound = "1";
 
+            const render = {
+                // The name gets its own element so a long one can be cut with
+                // an ellipsis (see .item__label) while the × stays visible.
+                item: (data, escape) => {
+                    const name = escape(data.text);
+                    return `<div title="${name}"><span class="item__label">${name}</span></div>`;
+                },
+            };
+            // The project form's pools are curated by administrators, so a search
+            // that matches nothing says whom to ask for the missing entry.
+            if (select.dataset.curatedUrl) {
+                render.no_results = (data, escape) =>
+                    `<div class="no-results">${escape(select.dataset.curatedText)} <a href="${escape(select.dataset.curatedUrl)}">${escape(select.dataset.curatedLink)}</a>.</div>`;
+            }
+
             new TomSelect(select, {
                 plugins: ["remove_button"],
                 hideSelected: true,
@@ -204,14 +219,7 @@ function initPoolSelect() {
                 // visible next to the chips; drop it once something is picked.
                 hidePlaceholder: true,
                 maxOptions: null,
-                render: {
-                    // The name gets its own element so a long one can be cut with
-                    // an ellipsis (see .item__label) while the × stays visible.
-                    item: (data, escape) => {
-                        const name = escape(data.text);
-                        return `<div title="${name}"><span class="item__label">${name}</span></div>`;
-                    },
-                },
+                render,
             });
         });
 }
@@ -280,20 +288,27 @@ document.addEventListener("turbo:before-cache", () => {
     teardownPoolSelect();
 });
 
-// The Tidy feedback widget is injected server side as a declarative shadow root
-// with its script inside the template. Turbo parses the next page with
-// DOMParser, which builds neither, so the widget would only work on full page
-// loads. Marking its two elements permanent on both sides just before a render
-// makes Turbo carry the live, initialised nodes over instead of the inert copy.
-const TIDY_FEEDBACK_IDS = ["tidy-feedback", "tidy-feedback-region"];
+// The feedback widget's script sits in <head>, which Turbo keeps between
+// visits, so it runs only on a full page load. It mounts two elements on
+// <body>, which Turbo swaps, so any Turbo visit would drop the widget.
+// Marking the live elements permanent and giving the incoming body matching
+// placeholders makes Turbo move the initialised elements over instead.
+const FEEDBACK_WIDGET_IDS = ["itk-feedback", "itk-feedback-region"];
 
 document.addEventListener("turbo:before-render", (event) => {
-    for (const id of TIDY_FEEDBACK_IDS) {
-        for (const root of [document, event.detail.newBody]) {
-            root.querySelector(`#${id}`)?.setAttribute(
-                "data-turbo-permanent",
-                "",
-            );
+    const { newBody } = event.detail;
+    for (const id of FEEDBACK_WIDGET_IDS) {
+        const live = document.getElementById(id);
+        if (!live) {
+            continue;
         }
+        live.setAttribute("data-turbo-permanent", "");
+        let incoming = newBody.querySelector(`#${id}`);
+        if (!incoming) {
+            incoming = document.createElement("div");
+            incoming.id = id;
+            newBody.appendChild(incoming);
+        }
+        incoming.setAttribute("data-turbo-permanent", "");
     }
 });
